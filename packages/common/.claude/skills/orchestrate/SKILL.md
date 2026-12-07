@@ -31,6 +31,9 @@ If the state file names another session as the orchestrator, you are taking over
   something. A worker cannot tell a genuine redirect from a fake one and is right to refuse yours until a
   session it knows has confirmed it. Message a worker yourself only after that.
 - Change the state file's header to say you are the orchestrator, then commit and push it.
+- An orchestrator session is named by the date it took over: `Orchestrator YYYY-MM-DD`. The owner tells
+  sessions apart by that name. If your session has another title, rename it, and rename the session you
+  replace to `Orchestrator <its date> (retired)`. Use the same name in the state file's header.
 
 From then on the previous orchestrator is not a source of decisions.
 
