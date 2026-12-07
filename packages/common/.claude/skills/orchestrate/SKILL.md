@@ -21,6 +21,10 @@ from a summary.
    Work outside your sessions moves too: the owner's own sessions merge and release. Before you tell the
    owner that something waits on them, check it is still as you describe it: the pull request still merges
    cleanly, the preview is still up.
+   The owner also answers outside the doc. Read the comments on every pull request and issue that waits on
+   them, on every start and before you repeat that it is waiting: a try they have already done shows up as
+   a comment there, under their own login. Two notes left that way sat unread for two weeks while three
+   orchestrators in a row reported "waiting for the owner's try".
 3. Tell the owner in five lines or fewer: what waits on them and by when, what moved, what you do next.
 
 If the state file names another session as the orchestrator, you are taking over. Before step 3:
