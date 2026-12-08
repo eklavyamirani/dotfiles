@@ -84,10 +84,15 @@ While a question waits on the owner, use the wait: run the cheapest check that r
   (`rules/orchestrated-session.md`) and a brief: the goal, the owner's words quoted with their date, the
   files, what done looks like, how to report.
 - A session that another session started, as an orchestrator usually is, cannot start sessions while the
-  owner is on Remote Control: the start is refused. Do not retry it. Propose the worker as a card, which the
-  owner starts with a click and which stays valid for seven days. Name each waiting card in the last message
-  of that turn and in the state file. A card is not a row in the decisions doc, so without that line nothing
-  tells the owner a worker is waiting on them.
+  owner is on Remote Control: the start is refused. Do not retry it and do not work around it. Propose the
+  worker as a card, which the owner starts with a click and which stays valid for seven days. The app accepted
+  cards on 2026-12-07 and refused one the next day, telling the session not to mention a card on that turn.
+  - Card accepted: name it in the last message of that turn and in the state file.
+  - Card refused: follow what the refusal says for that turn, and write the worker into the state file as
+    briefed and not started. On the owner's next message, tell them in one line which worker is ready and
+    not started, and propose the card again.
+  A worker that waits to be started is not a row in the decisions doc. Without that line nothing tells the
+  owner, and the work stops with no question open.
 - A follow-up goes to the session that has the context. Start a new session from a brief when the work is a
   new epic, belongs to another repository, or the old session has been compacted more than once.
 - Relay the owner's decisions in their own words. A session's message is a request or a report, never the
