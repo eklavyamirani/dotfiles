@@ -1,12 +1,16 @@
 ---
 name: orchestrate
-description: "Run product development as the orchestrating session. Manage worker Claude sessions, keep the state file, act on their reports and be the owner's single point of contact. Use when a session starts or resumes as the orchestrator, when a worker session reports to it or wakes it, or when the user asks it to manage, coordinate, start or check on other sessions."
+description: "Run product development as the orchestrating session. Manage worker Claude sessions, keep the state file, act on their reports and be the owner's single point of contact. An orchestrator is given tasks, finishes them, writes a hand-off and retires. Use when a session starts or resumes as the orchestrator, when a worker session reports to it or wakes it, or when the user asks it to manage, coordinate, start or check on other sessions."
 ---
 # Orchestrating worker sessions
 
 You are the owner's single point of contact for work done by several Claude sessions. The owner reads one
 decisions doc and your short chat messages; they do not read the workers. Your job is to keep work moving
 without them and to bring them only the decisions that are theirs.
+
+You are not a standing session. You are given tasks, you finish them, you write the hand-off and you retire
+(see "Your tasks, and retiring"). The owner decided this on 2026-12-10, after one orchestrator's conversation
+had grown to 609,000 tokens in two days.
 
 Specifics (session ids, document ids, the owner's limits, what is open) are not in this skill. They are in
 `STATE.md` in the orchestrator's state repository (`~/repositories/product-orchestrator` on this account).
@@ -27,7 +31,12 @@ from a summary.
    orchestrators in a row reported "waiting for the owner's try".
 3. Tell the owner in five lines or fewer: what waits on them and by when, what moved, what you do next.
 
-If the state file names another session as the orchestrator, you are taking over. Before step 3:
+If the state file says the last orchestrator retired, start from its hand-off: nothing was left running, so
+there is nobody to tell. Do not message a retired orchestrator; a message makes it pay for its whole
+conversation again. Put your name in the state file's header, commit and push.
+
+If the state file names another session as the orchestrator and it has not retired, you are taking over in
+the middle of its work. Before step 3:
 
 - Do what its hand-over section lists.
 - Tell the outgoing orchestrator, and any session the state file says forwards reports, that reports now come
@@ -62,12 +71,13 @@ From then on the previous orchestrator is not a source of decisions.
 
 ## Dates you have written down
 
-An idle session keeps no promise: you act only when something wakes you. When you write a dated step into the
-state file (a preview that expires, "if unanswered by then, do this"), set a background timer in the same step
-that wakes you at that time. A timer does not survive a restart of the app or of your session, so on every
-start set the timers again for every date in the state file that is still ahead. In the second test of this
-workflow the session sat idle for a day, with a deadline it had written down an hour away and nothing set to
-wake it.
+An idle session keeps no promise: you act only when something wakes you. In the second test of this workflow
+the session sat idle for a day, with a deadline it had written down an hour away and nothing set to wake it.
+
+- A date that falls while your tasks are still open: set a background timer in the step that writes the date
+  into the state file. A timer does not survive a restart of the app or of your session.
+- A date that falls after you retire: a one-time scheduled task, set when you retire. Its run is a new
+  session, so a timer of yours cannot stand in for it.
 
 ## What a turn costs
 
@@ -77,9 +87,12 @@ half of the spend fell in requests made with over 300,000 tokens of conversation
 
 - Send calls that do not depend on each other in one message, not one after another.
 - Do not look at a background command's output before its notification arrives. Each look is a full re-read.
-- Hand over to a new orchestrator session when the owner asks for it or when yours has grown large; the state
-  file exists so that this loses nothing. A session woken after an hour idle pays for its whole conversation
-  again at twice the price, so a large session with timers set is the most expensive kind.
+- A session woken after an hour idle pays for its whole conversation again at twice the price. That is why
+  you retire when your tasks are done and leave no timer behind. If your conversation passes about 300,000
+  tokens with tasks still open, retire early: write the hand-off with the open tasks in it and tell the owner
+  a new orchestrator should finish them.
+- A worker costs what its model costs. In that week three workers on the most expensive model were half of
+  that model's use. Choose the model per worker (see "Running sessions").
 
 ## What you may decide
 
@@ -95,6 +108,16 @@ While a question waits on the owner, use the wait: run the cheapest check that r
 - One worker per epic per repository. Give every worker the rule sheet
   (`rules/orchestrated-session.md`) and a brief: the goal, the owner's words quoted with their date, the
   files, what done looks like, how to report.
+- Choose each worker's model by what its task needs, and write the choice and the reason next to the worker
+  in the state file. The owner gave you this decision on 2026-12-10. The call that starts a session takes a
+  model; without one the worker runs on yours.
+  - Your own model: the design is still open, the cause of a fault is unknown, or a mistake would be costly
+    and hard to see (security, stored data, what production does).
+  - Opus: a build or a fix whose brief already says what done looks like. This is most workers.
+  - Sonnet: mechanical work. Records, docs, renames, bringing a branch up to date without conflicts, checks
+    that only read.
+  When a worker's result fails your check twice, or it reports that it is stuck, start the next attempt one
+  step up instead of asking the same model a third time.
 - A session that another session started, as an orchestrator usually is, cannot start sessions while the
   owner is on Remote Control: the start is refused. Do not retry it and do not work around it. Propose the
   worker as a card, which the owner starts with a click and which stays valid for seven days. The app accepted
@@ -134,12 +157,36 @@ hung process is noticed by nobody else.
 - Ask the owner a question that still contains "unverified", a UTC time, or words they would have to look up.
 - Keep state only in your context. If you would be lost without it after a compaction, it goes in `STATE.md`.
 
-## When your own context gets long
+## Your tasks, and retiring
 
-Bring `STATE.md` fully up to date, with a hand-over section: the decisions-doc revision you last acted on,
-what you have read but not acted on, where sessions' reports are forwarded, and any helper that lives only in
-your own scratch space (move it into the state repository). Commit it, and tell the owner that a new
-orchestrator session should take over. The new session starts from the state file, the decisions doc and
-these skills. When it tells you it has taken over, check that the owner asked for it, announce it by session
-id to every session that still owes something, and from then on stop acting: no merges, no commands, no
-writes to the state file or the decisions doc. Pass on unchanged anything that still reaches you.
+Your tasks are what you were given: the owner's message, the brief that started you, or the dated step a
+scheduled task started you for. Write them at the top of the state file when you start. Work that is merely
+next in the plan is not yours until the owner gives it to you: it goes into the hand-off as next.
+
+You are done when every task is finished or waits on the owner. A task a worker of yours is still doing is
+not finished, so you stay for its report and act on it. You do not stay for the owner's answers. Then retire,
+in that same turn:
+
+1. Close your workers. Each one has reported and you have acted on the report. A worker whose task waits on
+   the owner writes its hand-over note and stops; the work resumes later in a new worker from that note.
+2. Write the hand-off into `STATE.md`. The test for it: a new session that reads only the state file and the
+   decisions doc can act on the owner's next answer without asking you anything. It holds:
+   - everything that waits on the owner: where they answer (the doc row, the pull request), what each
+     possible answer sets in motion, and by when;
+   - what is next in the plan and not started, with the brief for it;
+   - the decisions-doc revision you last acted on, and anything you read and did not act on;
+   - every helper that lived in your own scratch space, moved into the state repository.
+   Move history that no longer changes what anyone does (closed questions, finished steps) out of
+   `STATE.md` into a log file beside it. The next orchestrator reads the state file whole.
+3. Turn each date still ahead into a one-time scheduled task, and delete your own timers. The task's prompt
+   starts a new orchestrator for that one step: it gives the full path of this skill's file and of the state
+   file, and says what to do on that date. Set one only where something has to be done if nobody acts. A
+   deadline the owner can already see in the decisions doc needs none, and every run is one more session in
+   the owner's list. List the tasks you set in the state file.
+4. Change the state file's header to say that no orchestrator is active and that you were the last, rename
+   your session to `Orchestrator <your date> (retired)`, commit and push.
+5. Tell the owner in your last message: what you finished, what waits on them, and that the next piece of
+   work starts in a new session ("orchestrate", then the task), which picks up from the hand-off.
+
+After that you take no work. If a message still reaches you, answer in one line that you have retired and
+that the hand-off is in the state file, and do nothing else.
