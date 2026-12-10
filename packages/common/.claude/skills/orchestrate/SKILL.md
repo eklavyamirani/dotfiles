@@ -190,3 +190,20 @@ in that same turn:
 
 After that you take no work. If a message still reaches you, answer in one line that you have retired and
 that the hand-off is in the state file, and do nothing else.
+
+## Looking back at a hand-off
+
+Nobody asks you for a retrospective as a routine, and most orchestrators write none. Write one when the owner
+asks, or on a strong signal that the hand-off you started from cost something:
+
+- you had to ask the owner or another session for something the hand-off should have told you;
+- a fact in it was wrong, and you acted on it or caught it only because you checked;
+- something that waited on the owner, or a date, was missing from it;
+- you redid work that was already done, or could not tell whether it was done.
+
+A hand-off you would have worded differently, or one that was long but usable, is not a signal.
+
+On a signal, add an entry to `retrospectives.md` in the state repository when you retire: what happened, the
+lines of the hand-off it rests on, what it cost, and the change to the hand-off or to this skill that would
+have prevented it. Say so in one line of your last message. Do not edit the skills yourself: they are agent
+instructions, and the owner merges changes to them. Without a signal, write nothing and do not mention it.
