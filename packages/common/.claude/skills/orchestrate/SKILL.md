@@ -69,6 +69,18 @@ start set the timers again for every date in the state file that is still ahead.
 workflow the session sat idle for a day, with a deadline it had written down an hour away and nothing set to
 wake it.
 
+## What a turn costs
+
+Every request you make re-reads your whole conversation, so the same tool call costs more the longer your
+session has run. In the week of 2026-12-06 that re-reading was 64% of what the sessions spent, and more than
+half of the spend fell in requests made with over 300,000 tokens of conversation behind them.
+
+- Send calls that do not depend on each other in one message, not one after another.
+- Do not look at a background command's output before its notification arrives. Each look is a full re-read.
+- Hand over to a new orchestrator session when the owner asks for it or when yours has grown large; the state
+  file exists so that this loses nothing. A session woken after an hour idle pays for its whole conversation
+  again at twice the price, so a large session with timers set is the most expensive kind.
+
 ## What you may decide
 
 The owner's written limits are in `STATE.md`. The principle behind them: decide what is reversible and inside
