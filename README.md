@@ -518,7 +518,7 @@ missed entry and a `git add -A` silently commits a secret. To track a new
 tool's config, add explicit `!packages/<pkg>/.config/<tool>/` and
 `!packages/<pkg>/.config/<tool>/**` un-ignore lines to `.gitignore`.
 
-### Local LLM (Qwen3.8-27B + pi agent)
+### Local LLM (Qwen on the host + pi agent)
 
 **Architecture: llama.cpp runs on the Mac host; the VM is an HTTP client.**
 Inference never happens in the VM -- it has neither the RAM nor GPU access.
@@ -530,8 +530,14 @@ bridge. Nothing is tunnelled and there is no SSH dependency.
 ```
 VM (192.168.64.5)                      HOST (192.168.64.1, Apple Silicon)
   pi / ask ---- HTTP /v1 ------------>  llama-server --host 192.168.64.1
-  provider "llama"                      Qwen3.8-27B Q4_K_XL + Metal
+  provider "llama"                      one of the launchers below + Metal
 ```
+
+| `$PI_LLAMA_MODEL` | Host launcher (`~/.config/llama-server/models/`) | `contextWindow` |
+|---|---|---|
+| `llama/qwen3.8-27b` (default) | `qwen3.8-27b.sh` | 65536 |
+| `llama/qwen4-35b-a3b` | `qwen4-35b-a3b.sh` (sandboxed) | 262144 |
+| `llama/qwen3.8-flash-next` | `qwen3.8-flash-next.sh` (sandboxed) | 65536 |
 
 > **Server-side configuration lives outside this repository:**
 > [eklavyamirani/llama-cpp-config](https://github.com/eklavyamirani/llama-cpp-config)
@@ -565,10 +571,27 @@ The pi coding agent is pinned in `mise/config.toml`
 localhost variant because this repository is never deployed on the machine
 serving the model.
 
+It lists one entry per host launcher, all on the same endpoint: the host
+serves one model at a time on `:8001`, and llama-server answers whatever model
+id is asked for, so a mismatch fails silently. **Pick the entry matching the
+launcher actually running** -- that is the only way pi learns the right
+`contextWindow` (see the table above). Each entry tracks that launcher's
+*default* `LLAMA_CTX_SIZE`; override one on the host and the entry has to
+change with it.
+
+The `apiKey` is a placeholder. If the host sets `LLAMA_API_KEY` (the sandboxed
+launchers pass it through), set the same value in `models.json` -- pi resolves
+`$VAR` templates there, but fails outright when the variable is unset, so the
+literal stays the default.
+
 `ask` / `ask-think` / `pi-local` / `pi-fast` build the model string from
 `$PI_LLAMA_MODEL` (default `llama/qwen3.8-27b`), and `$PI_LLAMA_URL` carries
 the same endpoint for `localClaude`. Override either if the host address
-changes or you serve a second model.
+changes or the host runs another launcher:
+
+```bash
+export PI_LLAMA_MODEL=llama/qwen4-35b-a3b
+```
 
 ```bash
 # Quick question
@@ -584,7 +607,13 @@ Verify connectivity from the client with
 
 #### Working effectively with a local model
 
-Measured against this setup, not general advice:
+Measured against this setup with Qwen3.8-27B, not general advice. Qwen4-35B-A3B
+(3B active) changes the arithmetic: ~650 tok/s prompt and ~63 tok/s generation
+in High Power, so the prompt-processing costs below shrink roughly 4x -- a cold
+full 262144 window still takes ~7 minutes. Qwen3.8-Flash-Next (`UD-Q2_K_XL`,
+no MTP) sits between: ~370 tok/s prompt, ~31 tok/s generation. Both sets of
+figures are in the llama-cpp-config README.
+
 
 - **Set the host to High Power first.** macOS Low Power mode costs ~40% of
   throughput (9.3 -> 15.7 tok/s generation, 105 -> 138 tok/s prompt) and
