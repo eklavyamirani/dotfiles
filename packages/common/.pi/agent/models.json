@@ -46,8 +46,8 @@
           "maxTokens": 65536
         },
         {
-          // models/qwen3.8-flash-next.sh. Not yet run on the host; "image"
-          // holds only if mmproj-BF16.gguf was downloaded next to it.
+          // models/qwen3.8-flash-next.sh. "image" holds only if
+          // mmproj-BF16.gguf was downloaded next to it.
           "id": "qwen3.8-flash-next",
           "name": "Qwen3.8-Flash-Next (host, UD-Q2_K_XL, sandboxed)",
           "api": "openai-completions",

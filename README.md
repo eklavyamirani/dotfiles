@@ -537,7 +537,7 @@ VM (192.168.64.5)                      HOST (192.168.64.1, Apple Silicon)
 |---|---|---|
 | `llama/qwen3.8-27b` (default) | `qwen3.8-27b.sh` | 65536 |
 | `llama/qwen4-35b-a3b` | `qwen4-35b-a3b.sh` (sandboxed) | 262144 |
-| `llama/qwen3.8-flash-next` | `qwen3.8-flash-next.sh` (sandboxed, not yet run on the host) | 65536 |
+| `llama/qwen3.8-flash-next` | `qwen3.8-flash-next.sh` (sandboxed) | 65536 |
 
 > **Server-side configuration lives outside this repository:**
 > [eklavyamirani/llama-cpp-config](https://github.com/eklavyamirani/llama-cpp-config)
