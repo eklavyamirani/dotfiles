@@ -14,6 +14,11 @@
   // contextWindow must match the server's actual --ctx-size: pi otherwise
   // believes it has more room than exists and long sessions fail server-side
   // instead of being truncated by the client.
+  //
+  // Every model shares the one endpoint: the host serves one launcher at a
+  // time on :8001, and llama-server answers whatever "id" is asked for. So the
+  // entry picked ($PI_LLAMA_MODEL) must name the launcher actually running, or
+  // contextWindow is wrong. maxTokens caps a single response, not the window.
   "providers": {
     "llama": {
       "baseUrl": "http://192.168.64.1:8001/v1",
@@ -22,6 +27,29 @@
         {
           "id": "qwen3.8-27b",
           "name": "Qwen3.8-27B (host, UD-Q4_K_XL + MTP)",
+          "api": "openai-completions",
+          "reasoning": true,
+          "input": ["text", "image"],
+          "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+          "contextWindow": 65536,
+          "maxTokens": 65536
+        },
+        {
+          // models/qwen4-35b-a3b.sh: the only launcher that defaults to 262144.
+          "id": "qwen4-35b-a3b",
+          "name": "Qwen4-35B-A3B (host, UD-Q6_K_XL + MTP, sandboxed)",
+          "api": "openai-completions",
+          "reasoning": true,
+          "input": ["text", "image"],
+          "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 },
+          "contextWindow": 262144,
+          "maxTokens": 65536
+        },
+        {
+          // models/qwen3.8-flash-next.sh. Not yet run on the host; "image"
+          // holds only if mmproj-BF16.gguf was downloaded next to it.
+          "id": "qwen3.8-flash-next",
+          "name": "Qwen3.8-Flash-Next (host, UD-Q2_K_XL, sandboxed)",
           "api": "openai-completions",
           "reasoning": true,
           "input": ["text", "image"],

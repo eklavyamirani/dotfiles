@@ -1,10 +1,16 @@
-# Local Qwen3.8 via pi coding agent
+# Local Qwen models via pi coding agent
 #
 # These dotfiles deploy to the VM only. Inference runs on the Mac host, which
 # the VM reaches at 192.168.64.1 over the host-only bridge; the provider name
 # comes from packages/common/.pi/agent/models.json. Both variables are
 # overridable for the unusual case (a different host address, a second model),
 # but there is no per-machine switching to do -- nothing here runs on the host.
+#
+# PI_LLAMA_MODEL must name the launcher the host is running: all models share
+# :8001, and only the entry's contextWindow tells pi how much room it has.
+#   llama/qwen3.8-27b         models/qwen3.8-27b.sh          65536
+#   llama/qwen4-35b-a3b       models/qwen4-35b-a3b.sh        262144
+#   llama/qwen3.8-flash-next  models/qwen3.8-flash-next.sh   65536
 : "${PI_LLAMA_MODEL:=llama/qwen3.8-27b}"
 : "${PI_LLAMA_URL:=http://192.168.64.1:8001}"
 export PI_LLAMA_MODEL PI_LLAMA_URL
@@ -17,7 +23,7 @@ export PI_LLAMA_MODEL PI_LLAMA_URL
 #
 # pi-local and pi-fast are interactive and must NOT redirect stdin.
 #
-# Thinking costs real time on a local model (~16 tok/s here), and it is spent
+# Thinking costs real time on a local model (~16 tok/s on the 27B), and it is spent
 # before any answer appears -- a small max-tokens budget can be consumed
 # entirely by reasoning, returning empty content. So thinking is off for the
 # quick helpers and for pi-fast, and left on where the reasoning is the point.
