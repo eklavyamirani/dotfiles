@@ -610,8 +610,9 @@ Verify connectivity from the client with
 Measured against this setup with Qwen3.8-27B, not general advice. Qwen4-35B-A3B
 (3B active) changes the arithmetic: ~650 tok/s prompt and ~63 tok/s generation
 in High Power, so the prompt-processing costs below shrink roughly 4x -- a cold
-full 262144 window still takes ~7 minutes. Its figures are in the
-llama-cpp-config README.
+full 262144 window still takes ~7 minutes. Qwen3.8-Flash-Next (`UD-Q2_K_XL`,
+no MTP) sits between: ~370 tok/s prompt, ~31 tok/s generation. Both sets of
+figures are in the llama-cpp-config README.
 
 
 - **Set the host to High Power first.** macOS Low Power mode costs ~40% of
