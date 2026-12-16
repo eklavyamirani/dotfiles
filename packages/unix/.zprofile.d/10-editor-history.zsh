@@ -20,7 +20,7 @@ nvim() {
 
 alias ls="ls -la"
 
-# custom helper functions
+# my-add-path-directory: prepend a directory to PATH for this shell
 my-add-path-directory() {
     if [[ -d "$1" ]]; then
         export PATH="$1:$PATH"

@@ -529,7 +529,7 @@ bridge. Nothing is tunnelled and there is no SSH dependency.
 
 ```
 VM (192.168.64.5)                      HOST (192.168.64.1, Apple Silicon)
-  pi / ask ---- HTTP /v1 ------------>  llama-server --host 192.168.64.1
+  pi / my-ask - HTTP /v1 ------------>  llama-server --host 192.168.64.1
   provider "llama"                      one of the launchers below + Metal
 ```
 
@@ -584,9 +584,9 @@ launchers pass it through), set the same value in `models.json` -- pi resolves
 `$VAR` templates there, but fails outright when the variable is unset, so the
 literal stays the default.
 
-`ask` / `ask-think` / `pi-local` / `pi-fast` build the model string from
+`my-ask` / `my-ask-think` / `my-pi-local` / `my-pi-fast` build the model string from
 `$PI_LLAMA_MODEL` (default `llama/qwen3.8-27b`), and `$PI_LLAMA_URL` carries
-the same endpoint for `localClaude`. Override either if the host address
+the same endpoint for `my-local-claude`. Override either if the host address
 changes or the host runs another launcher:
 
 ```bash
@@ -595,10 +595,10 @@ export PI_LLAMA_MODEL=llama/qwen4-35b-a3b
 
 ```bash
 # Quick question
-ask "What does EINTR mean?"
+my-ask "What does EINTR mean?"
 
 # Interactive coding session
-pi-local "Help me refactor this" @file.py
+my-pi-local "Help me refactor this" @file.py
 ```
 
 Verify connectivity from the client with
@@ -636,7 +636,7 @@ figures are in the llama-cpp-config README.
   finds its own bugs. Say explicitly to fix the code rather than the test.
 - **Thinking is spent before any answer appears.** With a small max-tokens
   budget it can consume the whole allowance and return empty content. Use
-  `ask` / `pi-fast` for mechanical work; keep thinking for design.
+  `my-ask` / `my-pi-fast` for mechanical work; keep thinking for design.
 - The server allocates `total_slots` KV caches but an agent session uses one.
   For single-user work `-np 1` reclaims the rest.
 

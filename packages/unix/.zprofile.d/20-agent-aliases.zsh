@@ -21,23 +21,28 @@ export PI_LLAMA_MODEL PI_LLAMA_URL
 # it hangs with the model server completely idle, which is indistinguishable
 # from a slow generation. Measured once at 3m22s of hang for 0.42s of CPU.
 #
-# pi-local and pi-fast are interactive and must NOT redirect stdin.
+# my-pi-local and my-pi-fast are interactive and must NOT redirect stdin.
 #
 # Thinking costs real time on a local model (~16 tok/s on the 27B), and it is spent
 # before any answer appears -- a small max-tokens budget can be consumed
 # entirely by reasoning, returning empty content. So thinking is off for the
-# quick helpers and for pi-fast, and left on where the reasoning is the point.
-ask()       { pi --model "$PI_LLAMA_MODEL" --thinking off -p "$@" < /dev/null; }
-ask-think() { pi --model "$PI_LLAMA_MODEL" -p "$@" < /dev/null; }
-pi-local()  { pi --model "$PI_LLAMA_MODEL" "$@"; }
-pi-fast()   { pi --model "$PI_LLAMA_MODEL" --thinking off "$@"; }
+# quick helpers and for my-pi-fast, and left on where the reasoning is the point.
+# my-ask: one-shot question to the local model, thinking off
+my-ask()       { pi --model "$PI_LLAMA_MODEL" --thinking off -p "$@" < /dev/null; }
+# my-ask-think: one-shot question to the local model, thinking on
+my-ask-think() { pi --model "$PI_LLAMA_MODEL" -p "$@" < /dev/null; }
+# my-pi-local: interactive pi session on the local model
+my-pi-local()  { pi --model "$PI_LLAMA_MODEL" "$@"; }
+# my-pi-fast: interactive pi session on the local model, thinking off
+my-pi-fast()   { pi --model "$PI_LLAMA_MODEL" --thinking off "$@"; }
 
-# GitHub Copilot with Claude Sonnet 5 at its lowest supported effort
-alias ask-copilot='copilot --model claude-sonnet-5 --effort low -p --allow-all-tools'
+# my-ask-copilot: one-shot Copilot question (Claude Sonnet 5, low effort)
+alias my-ask-copilot='copilot --model claude-sonnet-5 --effort low -p --allow-all-tools'
 alias claude='claude --allow-dangerously-skip-permissions'
 alias codex='codex --approve-for-me'
 
-localClaude() {
+# my-local-claude: Claude Code against the local model (needs --model)
+my-local-claude() {
   if [[ ! "$*" =~ "--model" ]]; then
     echo "Missing --model! (try using --model unsloth/Qwen3.5-35B-A3B or unsloth/Qwen3-Coder-Next-GGUF)"
     return 1
