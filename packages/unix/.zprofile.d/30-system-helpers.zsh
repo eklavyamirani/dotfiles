@@ -1,6 +1,7 @@
 diskcheck() {
   local target="$HOME"
   local limit=15
+  local min_mb=100
   local path_set=0
 
   while (( $# )); do
@@ -13,6 +14,14 @@ diskcheck() {
         fi
         limit="$1"
         ;;
+      --min-mb)
+        shift
+        if (( $# == 0 )) || [[ "$1" != <-> ]]; then
+          echo "--min-mb requires a positive integer." >&2
+          return 2
+        fi
+        min_mb="$1"
+        ;;
       --path)
         shift
         if (( $# == 0 )); then
@@ -23,7 +32,10 @@ diskcheck() {
         path_set=1
         ;;
       --help|-h)
-        echo "Usage: diskcheck [limit] [path] [--limit N] [--path PATH]"
+        echo "Usage: diskcheck [limit] [path] [--limit N] [--path PATH] [--min-mb N]"
+        echo "Lists the largest folders directly under PATH (default \$HOME) and the"
+        echo "largest files anywhere beneath it that are over N MB (default 100)."
+        echo "Neither listing crosses into other mounted filesystems."
         return
         ;;
       -*)
@@ -70,5 +82,12 @@ diskcheck() {
 
   echo
   echo "Largest folders in $target:"
-  du -hd 1 "$target" 2>/dev/null | sort -hr | head -n "$limit"
+  du -xhd 1 "$target" 2>/dev/null | sort -hr | head -n "$limit"
+
+  # find -size with an M suffix, -xdev and -exec ... + behave the same in BSD
+  # and GNU find, so this needs no OS branch. Avoid -printf: it is GNU-only.
+  echo
+  echo "Largest files over ${min_mb}M in $target:"
+  find "$target" -xdev -type f -size +"${min_mb}"M -exec du -h {} + 2>/dev/null \
+    | sort -hr | head -n "$limit"
 }
