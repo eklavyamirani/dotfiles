@@ -263,14 +263,14 @@ OS these dotfiles actually target -- keep the harness free of GNU-only
 - **`.zprofile.d/05-local-bin-path.zsh`** - `~/.local/bin` on PATH
 - **`.zprofile.d/10-editor-history.zsh`** - EDITOR, history settings, nvim aliases
 - **`.zprofile.d/20-agent-aliases.zsh`** - local LLM / pi agent helpers
-  (`ask`, `ask-think`, `pi-local`, `pi-fast`) plus `localClaude`. The one-shot
+  (`my-ask`, `my-ask-think`, `my-pi-local`, `my-pi-fast`) plus `my-local-claude`. The one-shot
   `-p` helpers redirect stdin from `/dev/null` -- pi hangs silently forever
   reading stdin when it has no TTY, so never remove that. The interactive ones
   must not have it. The model string comes from `$PI_LLAMA_MODEL` and
   `$PI_LLAMA_URL`, both pointing at the Mac host across the bridge. **These
   dotfiles deploy to the VM only** -- the host does not use this repository, so
   there is no localhost provider and no per-machine switching to build.
-- **`.zprofile.d/30-system-helpers.zsh`** - `diskcheck` helper
+- **`.zprofile.d/30-system-helpers.zsh`** - `my-help` and `my-diskcheck`
 - **`.zprofile.d/45-nix.zsh`** - Linux only (guarded on `$OSTYPE`): sources
   the single-user Nix profile, puts the realised
   `~/.local/state/dotfiles/nix-env/bin` on PATH ahead of the mise snippet
@@ -334,7 +334,14 @@ OS these dotfiles actually target -- keep the harness free of GNU-only
 
 ### Shell
 - Custom prompt: `|username@hostname|path|prompt_char > `
-- `localClaude` function for local model interactions
+- **Every command meant to be typed by hand is named `my-*`** and carries a
+  `# my-name: description` comment on the line above its definition, which is
+  what `my-help` prints (it lists every defined `my-*` function, alias and
+  PATH command, and shows `(no description)` for one without the comment).
+  Exempt: wrappers that shadow a real command (`brew`, `nvim`, `ls`, `claude`,
+  `codex`) and the plumbing scripts `reapply.sh` / bootstrap run
+  (`sync-external-repos`, `link-*`)
+- `my-local-claude` function for local model interactions
 - Language/tool versions managed via **mise**, not nvm (nvm's admin-account
   lockdown scripts from earlier revisions of this repo have been removed —
   no dev tooling lives on the admin account anymore, so there's nothing to
