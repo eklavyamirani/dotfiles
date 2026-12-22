@@ -305,9 +305,9 @@ OS these dotfiles actually target -- keep the harness free of GNU-only
   servers, and `claude mcp add` refuses it as "not allowed by enterprise
   policy". Anthropic's own servers are let through as a group:
   `api.anthropic.com` serves Claude Docs, artifacts and design, and the local
-  built-ins `computer-use` and `easel` go by name. Do not widen the host to
+  built-in `computer-use` goes by name. Do not widen the host to
   `*.anthropic.com` or `*.claude.com`, which also host third-party connectors.
-  Adding any `serverCommand` entry makes the stdio `serverName` entries stop
+  Adding any `serverCommand` entry makes the stdio `serverName` entry stop
   matching. Match connectors by `serverUrl`: an allowlist `serverName` cannot
   hold `claude.ai <name>`. A stdio server needs its own `serverCommand` entry.
   This repository is public, so a listed URL is published. The list cannot live in
