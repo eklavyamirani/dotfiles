@@ -299,6 +299,21 @@ OS these dotfiles actually target -- keep the harness free of GNU-only
   runtimes (exact versions; see the declarative principle above)
 - **`.zprofile.d/60-terminal-appearance.zsh`** - Claude-Dev Terminal.app
   profile bootstrap
+- **`.claude/settings.json`** (`packages/common/`) - Claude Code user settings.
+  `allowedMcpServers` is the opt-in list of MCP servers: anything not listed is
+  blocked, including claude.ai connectors, plugin servers and local stdio
+  servers, and `claude mcp add` refuses it as "not allowed by enterprise
+  policy". Anthropic's own servers are let through as a group:
+  `api.anthropic.com` serves Claude Docs, artifacts and design, and the local
+  built-in `computer-use` goes by name. Do not widen the host to
+  `*.anthropic.com` or `*.claude.com`, which also host third-party connectors.
+  Adding any `serverCommand` entry makes the stdio `serverName` entry stop
+  matching. Match connectors by `serverUrl`: an allowlist `serverName` cannot
+  hold `claude.ai <name>`. A stdio server needs its own `serverCommand` entry.
+  This repository is public, so a listed URL is published. The list cannot live in
+  `~/.claude.json`, whose `disabledMcpServers` is opt-out and per project.
+  `syncClaudeAiPlugins: false` keeps claude.ai account plugins out; enable
+  marketplace plugins through `enabledPlugins`
 - **`.config/wezterm/`** - WezTerm: transparency, agent-aware tab titles,
   tmux keybindings on a `Ctrl-b` leader. Four Lua modules (`wezterm.lua`
   composes `appearance`, `agent_status`, `keybindings`). Validate edits

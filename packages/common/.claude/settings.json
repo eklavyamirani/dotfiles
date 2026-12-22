@@ -2,6 +2,12 @@
   "permissions": {
     "defaultMode": "auto"
   },
+  "allowedMcpServers": [
+    { "serverUrl": "https://api.anthropic.com/*" },
+    { "serverName": "computer-use" },
+    { "serverUrl": "https://api.githubcopilot.com/*" }
+  ],
+  "syncClaudeAiPlugins": false,
   "model": "opus[1m]",
   "workflowKeywordTriggerEnabled": false,
   "statusLine": {
