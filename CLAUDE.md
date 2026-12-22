@@ -299,6 +299,14 @@ OS these dotfiles actually target -- keep the harness free of GNU-only
   runtimes (exact versions; see the declarative principle above)
 - **`.zprofile.d/60-terminal-appearance.zsh`** - Claude-Dev Terminal.app
   profile bootstrap
+- **`.claude/settings.json`** (`packages/common/`) - Claude Code user settings.
+  `allowedMcpServers` is the opt-in list of MCP servers: anything not listed is
+  blocked, including claude.ai connectors, plugin servers and local stdio
+  servers, and `claude mcp add` refuses it as "not allowed by enterprise
+  policy". Match connectors by `serverUrl`: an allowlist `serverName` cannot
+  hold `claude.ai <name>`. A stdio server needs its own `serverCommand` entry.
+  This repository is public, so a listed URL is published. The list cannot live in
+  `~/.claude.json`, whose `disabledMcpServers` is opt-out and per project
 - **`.config/wezterm/`** - WezTerm: transparency, agent-aware tab titles,
   tmux keybindings on a `Ctrl-b` leader. Four Lua modules (`wezterm.lua`
   composes `appearance`, `agent_status`, `keybindings`). Validate edits

@@ -2,6 +2,9 @@
   "permissions": {
     "defaultMode": "auto"
   },
+  "allowedMcpServers": [
+    { "serverUrl": "https://api.githubcopilot.com/*" }
+  ],
   "model": "opus[1m]",
   "workflowKeywordTriggerEnabled": false,
   "statusLine": {
