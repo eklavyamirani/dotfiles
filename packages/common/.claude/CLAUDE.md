@@ -1,4 +1,8 @@
-<!-- Kept in sync with packages/common/.copilot/copilot-instructions.md; edit both. -->
+<!-- Kept in sync with packages/common/.copilot/copilot-instructions.md; edit both.
+     Exception: the import below is Claude Code syntax, so it is only here. The file comes from the
+     agent-skills external repo; until that is cloned the import loads nothing. -->
+
+@~/.claude/skills/my/principles.md
 
 # Dotfile symlink safety
 

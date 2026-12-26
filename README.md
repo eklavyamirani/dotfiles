@@ -467,7 +467,8 @@ if `copilot` exits non-zero.
 
 ### External repos (e.g. Neovim config)
 
-Some tools (currently just the Neovim config) live in their own repos
+Some tools (the Neovim config, `gh-app`, and the `agent-skills` Claude Code
+skills) live in their own repos
 instead of being tracked directly in `dotfiles`, so they can be deployed
 standalone on machines that don't want the rest of this repo. These are
 declared in `packages/common/.config/external-repos.json` (stowed to

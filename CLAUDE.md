@@ -158,7 +158,8 @@ profile is archived here (not live) pending a move to its own repository.
     to an exact version.
   - `external-repos.json` + `sync-external-repos` — declarative manifest
     and idempotent sync script for repos that live outside `dotfiles`
-    (currently just the Neovim config), so they stay deployable standalone
+    (the Neovim config, `gh-app`, and the `agent-skills` Claude Code
+    skills), so they stay deployable standalone
     on machines that don't want the rest of this repo. No commit pinning —
     always tracks the tip of the configured branch. Not a git submodule.
   - Neovim config (external repo, see above), pi agent config.
@@ -314,6 +315,10 @@ OS these dotfiles actually target -- keep the harness free of GNU-only
   `~/.claude.json`, whose `disabledMcpServers` is opt-out and per project.
   `syncClaudeAiPlugins: false` keeps claude.ai account plugins out; enable
   marketplace plugins through `enabledPlugins`
+- **`~/.claude/skills/my`** (external `agent-skills` repo, not stowed) -
+  workflow skills typed as `/my:<name>`, plus `principles.md`, which
+  `packages/common/.claude/CLAUDE.md` imports. Change them in that repository,
+  never in the deployed clone: a local edit there can block the fast-forward sync
 - **`.config/wezterm/`** - WezTerm: transparency, agent-aware tab titles,
   tmux keybindings on a `Ctrl-b` leader. Four Lua modules (`wezterm.lua`
   composes `appearance`, `agent_status`, `keybindings`). Validate edits
