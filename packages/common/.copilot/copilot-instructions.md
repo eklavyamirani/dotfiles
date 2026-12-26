@@ -1,4 +1,4 @@
-<!-- Kept in sync with packages/common/.claude/CLAUDE.md; edit both. -->
+<!-- Kept in sync with packages/common/.claude/CLAUDE.md, except its principles import; edit both. -->
 
 # Dotfile symlink safety
 

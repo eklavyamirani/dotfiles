@@ -176,9 +176,11 @@ GUARD
   origin_from_dir homebrew "$TESTS_DIR/stubs/homebrew"
   origin_new nvim-config
   origin_new gh-app
+  origin_new agent-skills
   git config --global "url.file://$ORIGINS/homebrew.insteadOf" 'https://github.com/Homebrew/brew'
   git config --global "url.file://$ORIGINS/nvim-config.insteadOf" 'https://github.com/eklavyamirani/nvim-config'
   git config --global "url.file://$ORIGINS/gh-app.insteadOf" 'https://github.com/eklavyamirani/gh-app'
+  git config --global "url.file://$ORIGINS/agent-skills.insteadOf" 'https://github.com/eklavyamirani/agent-skills'
 
   sandbox_checkout_repo
 }

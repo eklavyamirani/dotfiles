@@ -12,5 +12,12 @@
     "purpose": "Runs gh and git as this computer's own GitHub App (each computer creates its own with `gh-app setup`); its own repo so machines without these dotfiles can use it too",
     "branch": null,
     "git_options": []
+  },
+  {
+    "repo": "https://github.com/eklavyamirani/agent-skills",
+    "local_dir": "~/.claude/skills/my",
+    "purpose": "Claude Code workflow skills (/my:ketchup, /my:recall, /my:reflect) and working principles; Claude Code loads the folder in place as a plugin because it has a .claude-plugin/plugin.json",
+    "branch": null,
+    "git_options": []
   }
 ]

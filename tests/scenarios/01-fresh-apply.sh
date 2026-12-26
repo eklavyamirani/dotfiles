@@ -256,6 +256,9 @@ assert_true "nvim config cloned" test -d "$HOME/.config/nvim/.git"
 assert_eq "nvim config is at the remote tip" \
   "$(origin_head nvim-config)" "$(git -C "$HOME/.config/nvim" rev-parse HEAD 2>/dev/null)"
 assert_real_dir "~/.config/nvim is a real directory, not a stow link" "$HOME/.config/nvim"
+# Cloned into a directory that stow also manages: both must survive.
+assert_true "agent skills cloned" test -d "$HOME/.claude/skills/my/.git"
+assert_true "the stowed explain skill is still beside them" test -f "$HOME/.claude/skills/explain/SKILL.md"
 
 section "the deploy never writes back into the repository"
 assert_eq "repository tree is unchanged" "$repo_before" "$(repo_tree_snapshot)"
