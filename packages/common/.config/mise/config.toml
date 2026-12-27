@@ -40,7 +40,7 @@ tree-sitter  = "0.27.0"   # the CLI; :TSInstall compiles grammars with it
 colima       = "0.10.3"
 docker-cli   = "29.7.2"   # the `docker` client only -- plugins stay in Brewfile
 codex        = "0.162.1"
-claude = "2.1.300"
+claude = "2.1.322"
 
 python       = "3.12.14"
 lima = "2.2.0"
