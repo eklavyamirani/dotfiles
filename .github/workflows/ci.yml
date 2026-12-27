@@ -45,16 +45,14 @@ jobs:
   # proves they work on the OS the dotfiles are actually for. macOS runners
   # cannot run the Linux container, so the suite runs natively here -- which is
   # why the harness avoids GNU-only `stat -c` / `find -printf`.
+  #
+  # One job for all scenarios, not a matrix: GitHub is often short of macOS
+  # runners and cancels a job that waits 15 minutes for one, which fails the
+  # required check below. Three jobs were three chances of that. run-tests.sh
+  # runs every scenario even after one fails, and names the ones that did.
   apply-macos:
-    name: apply-macos (${{ matrix.scenario }})
+    name: apply-macos
     runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        scenario:
-          - 01-fresh-apply
-          - 02-reapply
-          - 03-step-contract
     steps:
       - uses: actions/checkout@v7
 
@@ -67,17 +65,17 @@ jobs:
 
       # No --network none equivalent here, but the scenarios still stand up local
       # git remotes and never reach out; the container job is what enforces that.
-      - name: Run scenario
+      - name: Run every scenario
         env:
           SOURCE_REPO: ${{ github.workspace }}
-        run: tests/run-tests.sh '${{ matrix.scenario }}'
+        run: tests/run-tests.sh
 
   # Single stable check to mark as required in the branch protection rule /
   # ruleset for main. Requiring the matrix jobs directly would mean pinning
   # "apply (01-fresh-apply)" and "apply (02-reapply)" by name, and a required
   # check that no longer exists blocks every PR -- so renaming a scenario or
   # adding a third one would silently wedge the repo. This job's name never
-  # changes, and it fails unless every scenario in the matrix passed.
+  # changes, and it fails unless every scenario passed on both platforms.
   #
   # Keep this workflow free of `paths:` filters: a required check that never
   # reports leaves PRs permanently un-mergeable.
@@ -93,6 +91,6 @@ jobs:
           RESULT_MACOS: ${{ needs.apply-macos.result }}
         run: |
           printf 'apply matrix result:       %s\n' "$RESULT"
-          printf 'apply-macos matrix result: %s\n' "$RESULT_MACOS"
+          printf 'apply-macos result:        %s\n' "$RESULT_MACOS"
           [ "$RESULT" = success ] || exit 1
           [ "$RESULT_MACOS" = success ] || exit 1
