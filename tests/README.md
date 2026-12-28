@@ -135,6 +135,6 @@ They also walk the *other* platform's package and assert every file in it is
 absent, which is what catches a foreign package leaking into `$HOME`.
 A new `scenarios/NN-name.sh` (source `lib/harness.sh`, call `sandbox_create`,
 `trap sandbox_destroy EXIT`, end with `finish`) is picked up by
-`run-tests.sh` automatically; add it to the matrix in
-`.github/workflows/ci.yml` — to **both** the `apply` (Linux container) and
-`apply-macos` (native) jobs — to give it its own CI check.
+`run-tests.sh` automatically, so the `apply-macos` job runs it with no edit. The
+`apply` (Linux container) job runs one scenario per matrix entry: add it to the
+matrix in `.github/workflows/ci.yml`, or it will **not** run on Linux.
